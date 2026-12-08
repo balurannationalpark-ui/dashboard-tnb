@@ -33,6 +33,7 @@ window.PT = PT;
 const el = document.getElementById('lmap');
 if (!el || !window.L) return;
 const map = L.map(el, { zoomControl: true, attributionControl: true }).fitBounds([[-7.99, 114.27], [-7.70, 114.53]]);
+  PT.awal = () => { map.invalidateSize(); if (el.clientWidth > 0 && !PT.dipas) { PT.dipas = true; map.fitBounds([[-7.99, 114.27], [-7.70, 114.53]]); } };
 PT.lmap = map;
 const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">kontributor OpenStreetMap</a>' });
 const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Citra &copy; Esri, Maxar, Earthstar Geographics, dan komunitas pengguna GIS' });

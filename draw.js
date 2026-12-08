@@ -147,7 +147,7 @@ w.style.setProperty('--btn-c3', dash.colors[3]);
 function btnOpenTab(id) {
 document.querySelectorAll('.btn-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
 document.querySelectorAll('.btn-sec').forEach((s) => { s.hidden = s.id !== id; });
-if (id === 'peta' && window.PT && window.PT.lmap) setTimeout(() => window.PT.lmap.invalidateSize(), 0);
+if (id === 'peta' && window.PT && window.PT.lmap) setTimeout(() => window.PT.awal ? window.PT.awal() : window.PT.lmap.invalidateSize(), 0);
 }
 document.querySelectorAll('.btn-tab').forEach((b) => {
 b.addEventListener('click', () => { btnOpenTab(b.dataset.tab); dash.setLink(b.dataset.tab); });
