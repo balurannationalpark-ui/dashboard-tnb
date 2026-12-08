@@ -33,12 +33,18 @@ if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
 return rows;
 }
 const csvCache = new Map();
-function getCSV(url) {
-if (!csvCache.has(url)) csvCache.set(url, fetch(url, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then((t) => {
+function fetchCSV(url) {
+return fetch(url, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then((t) => {
 if (/^\s*</.test(t)) throw new Error('Sheet belum dipublikasikan ke web');
 return parseCSV(t);
-}));
-return csvCache.get(url);
+});
+}
+// url boleh berupa daftar alamat: dicoba berurutan sampai ada yang berhasil
+function getCSV(url) {
+const list = Array.isArray(url) ? url : [url];
+const key = list.join(' | ');
+if (!csvCache.has(key)) csvCache.set(key, list.slice(1).reduce((p, u) => p.catch(() => fetchCSV(u)), fetchCSV(list[0])));
+return csvCache.get(key);
 }
 function sheetUrl(src) {
 if (src.csv) return src.csv;
