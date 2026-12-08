@@ -1,12 +1,12 @@
-// Sumber data dashboard. Setiap spreadsheet harus di-"Publish to web"
-// (File > Bagikan > Publikasikan ke web). Untuk sheet LK, publikasikan HANYA tab "Dashboard Publik".
+// Sumber data dashboard: spreadsheet harus bisa dilihat siapa saja yang memiliki link
+// (atau dipublikasikan ke web). Dari sheet LK, situs hanya membaca tab "Dashboard Publik".
 (function () {
 const DB = '1Tkt_9ensxgknpEPvfeQvmy8i3PaMcq0ztl-8dXfiL_g'; // Database Dashboard BTN Baluran
 const LK = '1CUKzNlGzvAjka203eIgNjbe61Ve1rDdWaAgY_kbPZ9g'; // Pengendalian Laporan Kejadian (LK)
-// Dicoba berurutan: "Publikasikan ke web", lalu ekspor CSV (untuk sheet yang dibagikan "siapa saja yang memiliki link").
-const pub = (id, gid) => ['https://docs.google.com/spreadsheets/d/' + id + '/pub?gid=' + gid + '&single=true&output=csv',
-  'https://docs.google.com/spreadsheets/d/' + id + '/export?format=csv&gid=' + gid];
-const LKPUB = pub(LK, 2026120801).reverse(); // tab "Dashboard Publik": kolom LK tanpa data pribadi
+// Dicoba berurutan: ekspor CSV (sheet dibagikan "siapa saja yang memiliki link"), lalu alamat "Publikasikan ke web".
+const pub = (id, gid) => ['https://docs.google.com/spreadsheets/d/' + id + '/export?format=csv&gid=' + gid,
+  'https://docs.google.com/spreadsheets/d/' + id + '/pub?gid=' + gid + '&single=true&output=csv'];
+const LKPUB = pub(LK, 2026120801); // tab "Dashboard Publik": kolom LK tanpa data pribadi
 window.DASH_SOURCES = {
 potensi: { csv: pub(DB, 1) },
 pelanggaran: { csv: pub(DB, 3) },
