@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Data Taman Nasional Baluran</title>
+<meta name="description" content="Dashboard data Balai Taman Nasional Baluran: potensi, laporan kejadian, pelanggaran, PNBP dan peta kawasan dengan citra satelit.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Source+Sans+3:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light;
+--font-anthropic-sans:'Source Sans 3',system-ui,sans-serif;--font-anthropic-serif:'Source Serif 4',Georgia,serif;
+--color-bg:#ffffff;--color-fg:#1f2a24;--color-fg-muted:#5b6660;--color-panel:#ffffff;--color-border-line:#e2e6e3;--color-ok:#2f8a5b;--color-warn:#b5541b;
+--cds-gap-sm:6px;--cds-gap-md:14px;--cds-gap-lg:22px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:16px;--cds-pad-xl:24px;--cds-radius:10px;
+--cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:20px;--cds-font-size-title:30px;--cds-font-weight-medium:600;
+--cds-text-secondary:#5b6660;--cds-chart-axis:#c7cdc9;--cds-chart-grid:#eef1ef;--cds-chart-muted:#a7b0ab;--cds-chart-reference:#7a847f;--cds-chart-status-critical:#c0392b;
+--cds-surface-popover:#fff;--cds-border:#dfe3e0;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.12)}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f4;color:var(--color-fg);font:15px/1.5 var(--font-anthropic-sans)}
+.page{max-width:1240px;margin:0 auto;padding:16px}
+.dash-select{font:inherit;padding:6px 10px;border:1px solid var(--color-border-line);border-radius:6px}
+.dash-skeleton:empty::after{content:'…';color:var(--color-fg-muted)}
+.btn-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans)}
+.btn-hero{background:#1f5e3f;color:#fff;border-radius:var(--cds-radius);padding:var(--cds-pad-lg) var(--cds-pad-xl);display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:center;justify-content:space-between}
+.btn-hero .btn-brand{display:flex;gap:var(--cds-gap-md);align-items:center}
+.btn-logo{flex:none;height:60px;width:auto;display:block}
+.btn-hero h1{margin:0;font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);line-height:1.2;color:#fff}
+.btn-hero .btn-sub{margin:2px 0 0;font-size:var(--cds-font-size-caption);letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.btn-year{display:flex;align-items:center;gap:var(--cds-gap-sm);font-size:var(--cds-font-size-caption)}
+.btn-year .dash-select{background-color:#fff;color:#1f2a24;min-width:110px}
+.btn-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--color-border-line)}
+.btn-tab{appearance:none;border:0;background:none;color:var(--color-fg-muted);font:inherit;font-size:var(--cds-font-size-body);padding:8px 14px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.btn-tab[aria-selected='true']{color:var(--color-fg);border-bottom-color:#2f8a5b;font-weight:var(--cds-font-weight-medium)}
+.btn-sec{display:flex;flex-direction:column;gap:var(--cds-gap-lg)}
+.btn-sec[hidden]{display:none}
+.btn-sec h2{margin:0;font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium)}
+.btn-lede{margin:0;color:var(--color-fg-muted);max-width:70ch}
+.btn-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:var(--cds-gap-md)}
+.btn-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.btn-card h3{margin:0 0 6px;font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);text-transform:uppercase;letter-spacing:.05em}
+.btn-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);line-height:1.15;font-variant-numeric:tabular-nums;display:block}
+.btn-note{margin:6px 0 0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.btn-grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--cds-gap-md)}
+.btn-chart{position:relative;min-height:240px;width:100%}
+.btn-chart svg{display:block;width:100%;overflow:visible}
+.btn-chart text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
+.btn-chart .domain{stroke:var(--cds-chart-axis)}
+.btn-chart .tick line{stroke:var(--cds-chart-grid)}
+.btn-legend{display:flex;gap:var(--cds-gap-md);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:0 0 6px}
+.btn-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.btn-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:6px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:5}
+.btn-tablewrap{overflow-x:auto}
+.btn-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption)}
+.btn-table th,.btn-table td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--color-border-line);vertical-align:top}
+.btn-table th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);white-space:nowrap}
+.btn-table td.n,.btn-table th.n{text-align:right;font-variant-numeric:tabular-nums}
+.btn-pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:var(--cds-font-size-caption);background:color-mix(in srgb,var(--color-fg) 8%,transparent)}
+.btn-pill.ok{color:var(--color-ok)}.btn-pill.warn{color:var(--color-warn)}
+.btn-empty{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);padding:var(--cds-pad-md) 0}
+.btn-foot{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);border-top:1px solid var(--color-border-line);padding-top:var(--cds-pad-md)}
+.btn-bar{height:8px;border-radius:4px;background:color-mix(in srgb,var(--color-fg) 10%,transparent);overflow:hidden;margin-top:10px}
+.btn-bar>span{display:block;height:100%;background:#2f8a5b}
+.pt-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:var(--cds-gap-md);align-items:start}
+@media (max-width:860px){.pt-layout{grid-template-columns:minmax(0,1fr)}}
+.pt-side{display:flex;flex-direction:column;gap:var(--cds-gap-md);min-width:0}
+.pt-mapcard{padding:var(--cds-pad-sm)}
+#lmap{height:min(72vh,620px);min-height:380px;border-radius:calc(var(--cds-radius) - 2px)}
+.leaflet-control-layers{font:13px/1.4 var(--font-anthropic-sans)}
+.pt-row{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:var(--cds-font-size-caption)}
+.pt-row b{margin-left:auto;font-variant-numeric:tabular-nums}
+.pt-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;flex:none}
+@media (max-width:600px){.btn-hero h1{font-size:22px}.btn-big{font-size:26px}}
+@media print{.btn-sec[hidden]{display:flex!important;break-before:page}.btn-tabs{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="btn-wrap">
+<header class="btn-hero" id="header">
+<div class="btn-brand">
+<img class="btn-logo" src="logo.png" alt="Logo Kementerian Kehutanan" width="54" height="60">
+<div>
+<h1>Dashboard Data Taman Nasional Baluran</h1>
+<p class="btn-sub">Balai Taman Nasional Baluran · KEMENTERIAN KEHUTANAN</p>
+</div>
+</div>
+<label class="btn-year">Tahun
+<select class="dash-select" data-draw="tahun" aria-label="Pilih tahun"></select>
+</label>
+</header>
+<nav class="btn-tabs" role="tablist" aria-label="Bagian dashboard">
+<button class="btn-tab" role="tab" data-tab="ringkasan" aria-selected="true">Ringkasan</button>
+<button class="btn-tab" role="tab" data-tab="potensi" aria-selected="false">Potensi</button>
+<button class="btn-tab" role="tab" data-tab="kejadian" aria-selected="false">Kejadian</button>
+<button class="btn-tab" role="tab" data-tab="pelanggaran" aria-selected="false">Pelanggaran</button>
+<button class="btn-tab" role="tab" data-tab="pnbp" aria-selected="false">PNBP</button>
+<button class="btn-tab" role="tab" data-tab="peta" aria-selected="false">Peta</button>
+</nav>
+<section class="btn-sec" id="ringkasan">
+<h2>Ringkasan tahun <span data-draw="tahunlabel">—</span></h2>
+<p class="btn-lede" data-draw="takeaway">—</p>
+<div class="btn-kpis">
+<div class="btn-card">
+<h3>Realisasi PNBP</h3>
+<span class="btn-big dash-skeleton" data-draw="k_pnbp"></span>
+<div class="btn-bar"><span data-draw="k_pnbp_bar"></span></div>
+<p class="btn-note"><span data-draw="k_pnbp_pct">—</span> dari target <span data-draw="k_pnbp_target">—</span></p>
+</div>
+<div class="btn-card">
+<h3>Kejadian</h3>
+<span class="btn-big dash-skeleton" data-draw="k_kej"></span>
+<p class="btn-note"><span data-draw="k_karhutla">—</span> karhutla, luas terbakar <span data-draw="k_ha">—</span> ha</p>
+</div>
+<div class="btn-card">
+<h3>Pelanggaran</h3>
+<span class="btn-big dash-skeleton" data-draw="k_pel"></span>
+<p class="btn-note"><span data-draw="k_pelaku">—</span> pelaku, <span data-draw="k_hukum">—</span> kasus naik ke proses hukum atau vonis</p>
+</div>
+<div class="btn-card">
+<h3>Satwa dilindungi tercatat</h3>
+<span class="btn-big dash-skeleton" data-draw="k_dilindungi"></span>
+<p class="btn-note">jenis, dari <span data-draw="k_potensi">—</span> potensi pada inventarisasi <span data-draw="k_potensi_th">—</span></p>
+</div>
+</div>
+<div class="btn-grid2">
+<div class="btn-card">
+<h3>Kejadian dan pelanggaran per bulan</h3>
+<p class="btn-legend"><span><i style="background:var(--btn-c0)"></i>Kejadian</span><span><i style="background:var(--btn-c1)"></i>Pelanggaran</span></p>
+<div class="btn-chart" data-draw="ch_bulanan"></div>
+</div>
+<div class="btn-card">
+<h3>PNBP kumulatif terhadap target</h3>
+<p class="btn-legend"><span><i style="background:var(--btn-c0)"></i>Realisasi kumulatif</span><span><i style="background:var(--cds-chart-reference)"></i>Target tahunan</span></p>
+<div class="btn-chart" data-draw="ch_kumulatif"></div>
+</div>
+</div>
+<div class="btn-card">
+<h3>Rekap per resort</h3>
+<div class="btn-tablewrap">
+<table class="btn-table">
+<thead><tr><th>SPTN</th><th>Resort</th><th class="n">Kejadian</th><th class="n">Karhutla (ha)</th><th class="n">Pelanggaran</th></tr></thead>
+<tbody data-draw="t_resort"></tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="btn-sec" id="potensi" hidden>
+<h2>Potensi kawasan</h2>
+<p class="btn-lede">Flora, fauna, ekosistem dan objek wisata dari inventarisasi terbaru sampai tahun yang dipilih (data tahun <span data-draw="pot_tahun">—</span>).</p>
+<div class="btn-grid2">
+<div class="btn-card">
+<h3>Jumlah potensi per kategori</h3>
+<div class="btn-chart" data-draw="ch_pot_kat"></div>
+</div>
+<div class="btn-card">
+<h3>Populasi satwa (individu)</h3>
+<div class="btn-chart" data-draw="ch_populasi"></div>
+</div>
+</div>
+<div class="btn-card">
+<h3>Daftar potensi</h3>
+<div class="btn-tablewrap">
+<table class="btn-table">
+<thead><tr><th>Kategori</th><th>Nama</th><th>Nama ilmiah</th><th>Status</th><th class="n">Jumlah</th><th>Satuan</th><th>Resort</th></tr></thead>
+<tbody data-draw="t_potensi"></tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="btn-sec" id="kejadian" hidden>
+<h2>Kejadian di kawasan</h2>
+<p class="btn-lede">Laporan Kejadian (LK) dari formulir pengendalian LK kawasan TN Baluran, sampai tanggal <span data-draw="kj_sampai">—</span>. Titik kejadian yang koordinatnya valid juga tampil di tab Peta.</p>
+<div class="btn-kpis">
+<div class="btn-card">
+<h3>Laporan kejadian</h3>
+<span class="btn-big dash-skeleton" data-draw="kj_total"></span>
+<p class="btn-note"><span data-draw="kj_ubah">—</span> dibanding periode yang sama tahun lalu (<span data-draw="kj_lalu">—</span>)</p>
+</div>
+<div class="btn-card">
+<h3>Kebakaran hutan</h3>
+<span class="btn-big dash-skeleton" data-draw="kj_karh"></span>
+<p class="btn-note">luas terbakar <span data-draw="kj_ha">—</span> ha</p>
+</div>
+<div class="btn-card">
+<h3>Illegal logging</h3>
+<span class="btn-big dash-skeleton" data-draw="kj_log"></span>
+<p class="btn-note"><span data-draw="kj_buru">—</span> perburuan liar, <span data-draw="kj_mati">—</span> kematian satwa</p>
+</div>
+<div class="btn-card">
+<h3>Pro justisia</h3>
+<span class="btn-big dash-skeleton" data-draw="kj_pj"></span>
+<p class="btn-note">laporan yang ditandai PRO JUSTISIA</p>
+</div>
+</div>
+<div class="btn-card">
+<h3>Laporan kejadian per bulan menurut jenis</h3>
+<p class="btn-legend"><span><i style="background:var(--btn-c0)"></i>Kebakaran Hutan</span><span><i style="background:var(--btn-c1)"></i>Illegal Logging</span><span><i style="background:var(--btn-c2)"></i>Perburuan Liar</span><span><i style="background:var(--btn-c3)"></i>Kematian Satwa</span><span><i style="background:var(--cds-chart-muted)"></i>Lainnya</span></p>
+<div class="btn-chart" data-draw="ch_kej_bulan"></div>
+</div>
+<div class="btn-grid2">
+<div class="btn-card">
+<h3>Jumlah kejadian per jenis</h3>
+<div class="btn-chart" data-draw="ch_kej_jenis"></div>
+</div>
+<div class="btn-card">
+<h3>Jumlah kejadian per RPTN</h3>
+<div class="btn-chart" data-draw="ch_kej_rptn"></div>
+</div>
+<div class="btn-card">
+<h3>Luas kebakaran hutan per bulan (ha)</h3>
+<div class="btn-chart" data-draw="ch_karhutla"></div>
+</div>
+<div class="btn-card">
+<h3>Perbandingan antar tahun</h3>
+<p class="btn-legend"><span><i style="background:var(--btn-c0)"></i>Kebakaran</span><span><i style="background:var(--btn-c1)"></i>Logging</span><span><i style="background:var(--btn-c2)"></i>Perburuan</span><span><i style="background:var(--btn-c3)"></i>Satwa mati</span><span><i style="background:var(--cds-chart-muted)"></i>Lainnya</span></p>
+<div class="btn-chart" data-draw="ch_kej_tahun"></div>
+</div>
+</div>
+<div class="btn-card">
+<h3>Daftar laporan kejadian</h3>
+<div class="btn-tablewrap">
+<table class="btn-table">
+<thead><tr><th class="n">No</th><th>Tanggal</th><th>Nomor LK</th><th>Jenis</th><th>SPTN</th><th>RPTN</th><th>Grid</th><th class="n">Luas (ha)</th><th>Pro justisia</th></tr></thead>
+<tbody data-draw="t_kejadian"></tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="btn-sec" id="pelanggaran" hidden>
+<h2>Pelanggaran dan penegakan hukum</h2>
+<p class="btn-lede">Kasus pelanggaran di kawasan pada tahun yang dipilih, menurut jenis dan tahap tindak lanjut.</p>
+<div class="btn-grid2">
+<div class="btn-card">
+<h3>Kasus per jenis pelanggaran</h3>
+<div class="btn-chart" data-draw="ch_pel_jenis"></div>
+</div>
+<div class="btn-card">
+<h3>Kasus per tindak lanjut</h3>
+<div class="btn-chart" data-draw="ch_tindak"></div>
+</div>
+</div>
+<div class="btn-card">
+<h3>Daftar pelanggaran</h3>
+<div class="btn-tablewrap">
+<table class="btn-table">
+<thead><tr><th class="n">No</th><th>Tanggal</th><th>Jenis</th><th>Resort</th><th class="n">Pelaku</th><th>Barang bukti</th><th>Tindak lanjut</th></tr></thead>
+<tbody data-draw="t_pelanggaran"></tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="btn-sec" id="pnbp" hidden>
+<h2>Penerimaan Negara Bukan Pajak (PNBP)</h2>
+<p class="btn-lede">Realisasi PNBP tahun yang dipilih dibandingkan target dan periode yang sama tahun sebelumnya.</p>
+<div class="btn-kpis">
+<div class="btn-card">
+<h3>Realisasi</h3>
+<span class="btn-big dash-skeleton" data-draw="p_total"></span>
+<p class="btn-note">sampai bulan <span data-draw="p_bulan">—</span></p>
+</div>
+<div class="btn-card">
+<h3>Capaian target</h3>
+<span class="btn-big dash-skeleton" data-draw="p_pct"></span>
+<p class="btn-note">target <span data-draw="p_target">—</span></p>
+</div>
+<div class="btn-card">
+<h3>Dibanding tahun lalu</h3>
+<span class="btn-big dash-skeleton" data-draw="p_yoy"></span>
+<p class="btn-note">periode yang sama tahun lalu <span data-draw="p_prev">—</span></p>
+</div>
+<div class="btn-card">
+<h3>Wisatawan (karcis)</h3>
+<span class="btn-big dash-skeleton" data-draw="p_wisatawan"></span>
+<p class="btn-note">orang, nusantara dan mancanegara</p>
+</div>
+</div>
+<div class="btn-grid2">
+<div class="btn-card">
+<h3>PNBP per bulan (juta rupiah)</h3>
+<p class="btn-legend"><span><i style="background:var(--btn-c0)"></i>Tahun dipilih</span><span><i style="background:var(--cds-chart-muted)"></i>Tahun sebelumnya</span></p>
+<div class="btn-chart" data-draw="ch_pnbp_bulan"></div>
+</div>
+<div class="btn-card">
+<h3>PNBP per jenis penerimaan (juta rupiah)</h3>
+<div class="btn-chart" data-draw="ch_pnbp_jenis"></div>
+</div>
+</div>
+</section>
+<section class="btn-sec" id="peta" hidden>
+<h2>Peta kawasan</h2>
+<p class="btn-lede">Peta online dengan pilihan latar citra satelit Esri, OpenStreetMap atau topografi (kotak pilihan di pojok kanan atas peta). Titik dari tab Titik Koordinat dan titik laporan kejadian (LK) tahun yang dipilih tampil di atasnya bersama grid kerja. Arahkan kursor ke titik atau poligon untuk melihat rinciannya.</p>
+<div class="pt-layout">
+<div class="btn-card pt-mapcard">
+<div id="lmap" data-draw="peta"></div>
+</div>
+<aside class="pt-side">
+<div class="btn-card">
+<h3>Titik per kategori</h3>
+<div data-draw="peta_legenda"></div>
+</div>
+</aside>
+</div>
+<div class="btn-card">
+<h3>Daftar titik koordinat</h3>
+<div class="btn-tablewrap">
+<table class="btn-table">
+<thead><tr><th class="n">No</th><th>Nama titik</th><th>Kategori</th><th class="n">Latitude</th><th class="n">Longitude</th><th>Tanggal</th><th>Resort</th><th>Keterangan</th></tr></thead>
+<tbody data-draw="t_titik"></tbody>
+</table>
+</div>
+</div>
+</section>
+<footer class="btn-foot">Sumber data: Google Sheets “Database Dashboard BTN Baluran” (tab Potensi, Pelanggaran, PNBP, Target PNBP dan Titik Koordinat) dan “KSA.02.01-013 Pengendalian Laporan Kejadian (LK)” (tab Dashboard Publik, tanpa kolom data pribadi pelapor, saksi dan pelaku). Angka diperbarui setiap kali dashboard dibuka. Peta: citra © Esri dan mitranya, © kontributor OpenStreetMap, © OpenTopoMap.</footer>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="config.js"></script>
+<script src="dash.js"></script>
+<script src="data.js"></script>
+<script src="draw.js"></script>
+<script src="peta.js"></script>
+<script>dash.start();</script>
+</body>
+</html>
