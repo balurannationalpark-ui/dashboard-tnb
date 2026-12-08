@@ -16,9 +16,21 @@
 --cds-gap-sm:6px;--cds-gap-md:14px;--cds-gap-lg:22px;--cds-pad-sm:8px;--cds-pad-md:12px;--cds-pad-lg:16px;--cds-pad-xl:24px;--cds-radius:10px;
 --cds-font-size-caption:13px;--cds-font-size-body:15px;--cds-font-size-heading:20px;--cds-font-size-title:30px;--cds-font-weight-medium:600;
 --cds-text-secondary:#5b6660;--cds-chart-axis:#c7cdc9;--cds-chart-grid:#eef1ef;--cds-chart-muted:#a7b0ab;--cds-chart-reference:#7a847f;--cds-chart-status-critical:#c0392b;
---cds-surface-popover:#fff;--cds-border:#dfe3e0;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.12)}
+--cds-surface-popover:#fff;--cds-border:#dfe3e0;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.12);--page-bg:#f4f6f4}
+:root[data-theme='dark']{color-scheme:dark;
+--color-bg:#141a17;--color-fg:#e4ebe6;--color-fg-muted:#9aa8a0;--color-panel:#1b231f;--color-border-line:#2e3a33;--color-ok:#4fb37f;--color-warn:#e08a4a;
+--cds-text-secondary:#9aa8a0;--cds-chart-axis:#4a5750;--cds-chart-grid:#26302b;--cds-chart-muted:#6b7871;--cds-chart-reference:#a3aea8;
+--cds-surface-popover:#222c27;--cds-border:#38453e;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.5);--page-bg:#0f1412}
+:root[data-theme='dark'] .btn-hero{background:#173f2b}
+:root[data-theme='dark'] .btn-year .dash-select{background-color:#1b231f;color:#e4ebe6;border-color:#3a4a41}
+:root[data-theme='dark'] .leaflet-control-layers,:root[data-theme='dark'] .leaflet-bar a,:root[data-theme='dark'] .leaflet-control-scale-line{background:#1b231f;color:#e4ebe6;border-color:#3a4a41}
+:root[data-theme='dark'] .leaflet-tooltip{background:#222c27;color:#e4ebe6;border-color:#38453e}
+:root[data-theme='dark'] .leaflet-container{background:#0f1412}
+.btn-ctl{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:center}
+.btn-theme{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer}
+.btn-theme:hover{background:rgba(255,255,255,.12)}
 *{box-sizing:border-box}
-body{margin:0;background:#f4f6f4;color:var(--color-fg);font:15px/1.5 var(--font-anthropic-sans)}
+body{margin:0;background:var(--page-bg);color:var(--color-fg);font:15px/1.5 var(--font-anthropic-sans)}
 .page{max-width:1240px;margin:0 auto;padding:16px}
 .dash-select{font:inherit;padding:6px 10px;border:1px solid var(--color-border-line);border-radius:6px}
 .dash-skeleton:empty::after{content:'…';color:var(--color-fg-muted)}
@@ -86,9 +98,18 @@ body{margin:0;background:#f4f6f4;color:var(--color-fg);font:15px/1.5 var(--font-
 <p class="btn-sub">Balai Taman Nasional Baluran · KEMENTERIAN KEHUTANAN</p>
 </div>
 </div>
+<div class="btn-ctl">
 <label class="btn-year">Tahun
 <select class="dash-select" data-draw="tahun" aria-label="Pilih tahun"></select>
 </label>
+<label class="btn-year">Bulan
+<select class="dash-select" data-draw="bulan" aria-label="Pilih bulan"></select>
+</label>
+<label class="btn-year">Resor
+<select class="dash-select" data-draw="resor" aria-label="Pilih resor"></select>
+</label>
+<button type="button" class="btn-theme" id="tema" aria-pressed="false">☾ Mode gelap</button>
+</div>
 </header>
 <nav class="btn-tabs" role="tablist" aria-label="Bagian dashboard">
 <button class="btn-tab" role="tab" data-tab="ringkasan" aria-selected="true">Ringkasan</button>
@@ -99,7 +120,7 @@ body{margin:0;background:#f4f6f4;color:var(--color-fg);font:15px/1.5 var(--font-
 <button class="btn-tab" role="tab" data-tab="peta" aria-selected="false">Peta</button>
 </nav>
 <section class="btn-sec" id="ringkasan">
-<h2>Ringkasan tahun <span data-draw="tahunlabel">—</span></h2>
+<h2>Ringkasan tahun <span data-draw="tahunlabel">—</span><span data-draw="filterlabel"></span></h2>
 <p class="btn-lede" data-draw="takeaway">—</p>
 <div class="btn-kpis">
 <div class="btn-card">
@@ -317,11 +338,12 @@ body{margin:0;background:#f4f6f4;color:var(--color-fg);font:15px/1.5 var(--font-
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="config.js?v=4"></script>
-<script src="dash.js?v=4"></script>
-<script src="data.js?v=4"></script>
-<script src="draw.js?v=4"></script>
-<script src="peta.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="dash.js?v=5"></script>
+<script src="data.js?v=5"></script>
+<script src="draw.js?v=5"></script>
+<script src="peta.js?v=5"></script>
+<script src="filter.js?v=5"></script>
 <script>dash.start();</script>
 </body>
 </html>
