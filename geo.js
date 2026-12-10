@@ -15,5 +15,13 @@ GEO.siap = cfgResor ? fetch(cfgResor.berkas).then((r) => r.json()).then((gj) => 
 GEO.resorDi = (lat, lon) => { const r = diPoli(GEO.resor, lat, lon); return r ? r.name : null; };
 // nama resor untuk sebuah petak grid (dari titik tengah petak)
 GEO.resorPetak = (layer) => { if (!layer._resor && GEO.resor) { const c = layer.getBounds().getCenter(); layer._resor = GEO.resorDi(c.lat, c.lng) || '-'; } return layer._resor && layer._resor !== '-' ? layer._resor : null; };
+// Klik pada objek peta: informasi tooltip ditampilkan sebagai popup yang tetap terbuka sampai ditutup
+GEO.klikTetap = (map) => map.on('click', (e) => {
+const l = e.sourceTarget;
+if (!l || l === map || !l.getTooltip || !l.getTooltip()) return;
+const t = l.getTooltip(); const isi = typeof t._content === 'function' ? t._content(l) : t._content;
+l.closeTooltip();
+L.popup({ maxWidth: 320, autoPan: true }).setLatLng(e.latlng).setContent(isi).openOn(map);
+});
 window.GEO = GEO;
 })();
