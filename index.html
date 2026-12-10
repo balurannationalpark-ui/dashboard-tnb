@@ -35,6 +35,13 @@
 .btn-pg:disabled{opacity:.4;cursor:default}
 .btn-pgdots{color:var(--color-fg-muted);padding:0 2px}
 .btn-pginfo{width:100%;text-align:center;color:var(--color-fg-muted)}
+.sp-bar{display:flex;flex-wrap:wrap;gap:var(--cds-gap-md);align-items:center;font-size:var(--cds-font-size-caption)}
+.sp-bar label{display:inline-flex;align-items:center;gap:6px}
+.sp-konf{display:inline-flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp-btns{display:inline-flex;gap:6px;margin-left:auto}
+#smap{height:min(72vh,620px);min-height:380px;border-radius:calc(var(--cds-radius) - 2px)}
+.dash-select{background-color:var(--color-panel);color:var(--color-fg)}
+.btn-lede a{color:#2f8a5b}
 .btn-theme{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer}
 .btn-theme:hover{background:rgba(255,255,255,.12)}
 *{box-sizing:border-box}
@@ -126,6 +133,7 @@ body{margin:0;background:var(--page-bg);color:var(--color-fg);font:15px/1.5 var(
 <button class="btn-tab" role="tab" data-tab="pelanggaran" aria-selected="false">Pelanggaran</button>
 <button class="btn-tab" role="tab" data-tab="pnbp" aria-selected="false">PNBP</button>
 <button class="btn-tab" role="tab" data-tab="peta" aria-selected="false">Peta</button>
+<button class="btn-tab" role="tab" data-tab="sipongi" aria-selected="false">Peta SiPongi</button>
 </nav>
 <section class="btn-sec" id="ringkasan">
 <h2>Ringkasan tahun <span data-draw="tahunlabel">—</span><span data-draw="filterlabel"></span></h2>
@@ -341,17 +349,47 @@ body{margin:0;background:var(--page-bg);color:var(--color-fg);font:15px/1.5 var(
 </div>
 </div>
 </section>
-<footer class="btn-foot">Sumber data: Google Sheets “Database Dashboard BTN Baluran” (tab Potensi, Pelanggaran, PNBP, Target PNBP dan Titik Koordinat) dan “KSA.02.01-013 Pengendalian Laporan Kejadian (LK)” (tab Dashboard Publik, tanpa kolom data pribadi pelapor, saksi dan pelaku). Angka diperbarui setiap kali dashboard dibuka. Peta: citra © Esri dan mitranya, © kontributor OpenStreetMap, © OpenTopoMap.</footer>
+<section class="btn-sec" id="sipongi" hidden>
+<h2>Peta SiPongi: titik panas terkini</h2>
+<p class="btn-lede">Titik panas (hotspot) dibaca langsung dari layanan data <a href="https://sipongi.gakkum.kehutanan.go.id/peta" target="_blank" rel="noopener">SiPongi Kementerian Kehutanan</a> (satelit NASA MODIS, NOAA-20 dan NOAA-21), dan dimuat ulang otomatis setiap 10 menit. Warna titik menunjukkan tingkat kepercayaan. Arahkan kursor ke titik untuk melihat rinciannya.</p>
+<div class="sp-bar">
+<label>Wilayah <select class="dash-select" id="sp-wilayah"><option value="10" selected>Jawa Timur</option><option value="">Seluruh Indonesia</option></select></label>
+<label>Periode <select class="dash-select" id="sp-late"><option value="24" selected>24 jam terakhir</option><option value="72">3 hari terakhir</option><option value="168">7 hari terakhir</option><option value="720">30 hari terakhir</option></select></label>
+<span class="sp-konf">Kepercayaan
+<label><input type="checkbox" id="sp-k-low" checked><i class="pt-dot" style="background:#2ecc71"></i>Rendah (<b id="sp-n-low">–</b>)</label>
+<label><input type="checkbox" id="sp-k-medium" checked><i class="pt-dot" style="background:#f1c40f"></i>Sedang (<b id="sp-n-medium">–</b>)</label>
+<label><input type="checkbox" id="sp-k-high" checked><i class="pt-dot" style="background:#e74c3c"></i>Tinggi (<b id="sp-n-high">–</b>)</label>
+</span>
+<span class="sp-btns"><button type="button" class="btn-pg" id="sp-baluran-btn">Fokus Baluran</button><button type="button" class="btn-pg" id="sp-semua-btn">Semua titik</button><button type="button" class="btn-pg" id="sp-muat">Muat ulang</button></span>
+</div>
+<div class="btn-kpis">
+<div class="btn-card"><h3>Titik panas di wilayah</h3><span class="btn-big" id="sp-total">–</span><p class="btn-note">sesuai wilayah, periode dan kepercayaan yang dipilih</p></div>
+<div class="btn-card"><h3>Di sekitar TN Baluran</h3><span class="btn-big" id="sp-baluran">–</span><p class="btn-note">dalam kotak kawasan Baluran dan sekitar 5 km di luarnya</p></div>
+</div>
+<div class="btn-card pt-mapcard"><div id="smap"></div></div>
+<p class="btn-note" id="sp-status">Memuat…</p>
+<div class="btn-card">
+<h3>Titik panas di sekitar TN Baluran</h3>
+<div class="btn-tablewrap">
+<table class="btn-table">
+<thead><tr><th class="n">No</th><th>Waktu</th><th>Kepercayaan</th><th>Satelit</th><th>Lokasi</th><th class="n">Koordinat</th></tr></thead>
+<tbody id="sp-tabel"></tbody>
+</table>
+</div>
+</div>
+</section>
+<footer class="btn-foot">Sumber data: Google Sheets “Database Dashboard BTN Baluran” (tab Potensi, Pelanggaran, PNBP, Target PNBP dan Titik Koordinat) dan “KSA.02.01-013 Pengendalian Laporan Kejadian (LK)” (tab Dashboard Publik, tanpa kolom data pribadi pelapor, saksi dan pelaku). Angka diperbarui setiap kali dashboard dibuka. Titik panas: SiPongi, Kementerian Kehutanan (data satelit NASA). Peta: citra © Esri dan mitranya, © kontributor OpenStreetMap, © OpenTopoMap.</footer>
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="config.js?v=7"></script>
-<script src="dash.js?v=7"></script>
-<script src="data.js?v=7"></script>
-<script src="draw.js?v=7"></script>
-<script src="peta.js?v=7"></script>
-<script src="filter.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="dash.js?v=8"></script>
+<script src="data.js?v=8"></script>
+<script src="draw.js?v=8"></script>
+<script src="peta.js?v=8"></script>
+<script src="filter.js?v=8"></script>
+<script src="sipongi.js?v=8"></script>
 <script>dash.start();</script>
 </body>
 </html>
