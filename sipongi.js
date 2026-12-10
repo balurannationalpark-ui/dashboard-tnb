@@ -22,7 +22,12 @@ const ctl = L.control.layers({ 'Citra satelit (Esri)': esri, 'OpenStreetMap': os
 const lapisan = window.PETA_LAPISAN || [];
 const sumberBatas = lapisan.find((c) => c.batas) || lapisan.find((c) => c.grid);
 const siapBatas = Promise.all(lapisan.map((cfg) => fetch(cfg.berkas).then((r) => r.json()).then((gj) => {
-const lyr = L.geoJSON(gj, { interactive: false, style: { color: cfg.warna || '#d6127e', weight: cfg.grid ? 0.8 : 2.5, fill: false, opacity: cfg.grid ? 0.6 : 1 } });
+const lyr = L.geoJSON(gj, {
+interactive: !!cfg.grid,
+style: { color: cfg.warna || '#d6127e', weight: cfg.grid ? 0.8 : 2.5, fill: !!cfg.grid, fillOpacity: 0, opacity: cfg.grid ? 0.6 : 1 },
+onEachFeature: cfg.grid ? (f, l) => { const n = (f.properties || {}).name; if (n != null) l.bindTooltip('Grid ' + esc(n), { sticky: true, direction: 'top' }); l.on('mouseover', () => l.setStyle({ weight: 2.5, opacity: 1 })); l.on('mouseout', () => l.setStyle({ weight: 0.8, opacity: 0.6 })); } : undefined,
+});
+if (cfg.grid) S.grid = poligon(gj);
 if (cfg.tampil || cfg.batas) lyr.addTo(map);
 ctl.addOverlay(lyr, cfg.nama);
 if (cfg === sumberBatas) S.batas = poligon(gj);
@@ -30,10 +35,12 @@ if (cfg === sumberBatas) S.batas = poligon(gj);
 function poligon(gj) {
 const out = [];
 const add = (g) => { if (!g) return; if (g.type === 'Polygon') out.push(g.coordinates); else if (g.type === 'MultiPolygon') g.coordinates.forEach((c) => out.push(c)); else if (g.type === 'GeometryCollection') g.geometries.forEach(add); };
-(gj.features || [gj]).forEach((f) => add(f.geometry || f));
-return out.map((rings) => { let a = 180, b = -180, c = 90, d = -90; rings[0].forEach(([x, y]) => { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); }); return { rings, bb: [a, b, c, d] }; });
+(gj.features || [gj]).forEach((f) => { const n0 = out.length; add(f.geometry || f); for (let i = n0; i < out.length; i++) out[i] = { rings: out[i], name: (f.properties || {}).name }; });
+return out.map(({ rings, name }) => { let a = 180, b = -180, c = 90, d = -90; rings[0].forEach(([x, y]) => { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); }); return { rings, name, bb: [a, b, c, d] }; });
 }
 function diRing(x, y, r) { let ins = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) ins = !ins; } return ins; }
+function diPoli(list, p) { return (list || []).find(({ rings, bb }) => p.long >= bb[0] && p.long <= bb[1] && p.lat >= bb[2] && p.lat <= bb[3] && diRing(p.long, p.lat, rings[0]) && !rings.slice(1).some((h) => diRing(p.long, p.lat, h))); }
+function gridDari(p) { const g = diPoli(S.grid, p); return g ? g.name : null; }
 function diKawasan(p) {
 if (!S.batas) return false;
 return S.batas.some(({ rings, bb }) => p.long >= bb[0] && p.long <= bb[1] && p.lat >= bb[2] && p.lat <= bb[3] && diRing(p.long, p.lat, rings[0]) && !rings.slice(1).some((h) => diRing(p.long, p.lat, h)));
@@ -53,6 +60,7 @@ if (!r.ok) throw new Error('HTTP ' + r.status);
 const gj = await r.json();
 await siapBatas;
 S.data = (gj.features || []).map((f) => f.properties).filter((p) => typeof p.lat === 'number' && typeof p.long === 'number' && diKawasan(p));
+S.data.forEach((p) => { p.grid = gridDari(p); });
 S.waktu = new Date();
 gambar();
 } catch (e) {
@@ -66,7 +74,7 @@ titik.clearLayers();
 rows.forEach((p) => {
 const k = KONF[p.confidence_level] || { nama: p.confidence_level, warna: '#999' };
 L.circleMarker([p.lat, p.long], { pane: 'hs', radius: 6, color: '#fff', weight: 1.2, fillColor: k.warna, fillOpacity: 0.95 })
-.bindTooltip(['<b>Titik panas · kepercayaan ' + esc(k.nama) + '</b>', esc(p.date_hotspot) + ' WIB', esc(p.sumber), esc([p.desa, p.kecamatan, p.kabkota].filter(Boolean).join(', ')), p.kawasan ? 'Kawasan: ' + esc(p.kawasan) : '', p.lat.toFixed(5) + ', ' + p.long.toFixed(5)].filter(Boolean).join('<br>'))
+.bindTooltip(['<b>Titik panas · kepercayaan ' + esc(k.nama) + '</b>', esc(p.date_hotspot) + ' WIB', p.grid != null ? '<b>Grid ' + esc(p.grid) + '</b>' : '', esc(p.sumber), esc([p.desa, p.kecamatan, p.kabkota].filter(Boolean).join(', ')), p.kawasan ? 'Kawasan: ' + esc(p.kawasan) : '', p.lat.toFixed(5) + ', ' + p.long.toFixed(5)].filter(Boolean).join('<br>'))
 .addTo(titik);
 });
 $('sp-total').textContent = rows.length.toLocaleString('id-ID');
@@ -79,14 +87,14 @@ dash.draw('sp_tabel');
 dash.draw('sp_tabel', (tb) => {
 const rows = S.rows;
 if (!rows) return;
-if (!rows.length) { window.BTN.pager(tb, 0, 0); const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.className = 'btn-empty'; td.textContent = 'Tidak ada titik panas di dalam kawasan TN Baluran pada periode ini.'; tr.append(td); tb.replaceChildren(tr); return; }
+if (!rows.length) { window.BTN.pager(tb, 0, 0); const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.className = 'btn-empty'; td.textContent = 'Tidak ada titik panas di dalam kawasan TN Baluran pada periode ini.'; tr.append(td); tb.replaceChildren(tr); return; }
 const awal = rows.length;
 const hal = window.BTN.paginate(tb, rows);
 const off = rows.indexOf(hal[0]);
 tb.replaceChildren(...hal.map((p, i) => {
 const tr = document.createElement('tr');
 const td = (t, c) => { const d = document.createElement('td'); d.textContent = t; if (c) d.className = c; tr.append(d); return d; };
-td(off + i + 1, 'n'); td(p.date_hotspot); const k = KONF[p.confidence_level] || { nama: p.confidence_level, warna: '#999' };
+td(off + i + 1, 'n'); td(p.date_hotspot); td(p.grid != null ? p.grid : '–', 'n'); const k = KONF[p.confidence_level] || { nama: p.confidence_level, warna: '#999' };
 const kc = td(''); const dot = document.createElement('i'); dot.className = 'pt-dot'; dot.style.background = k.warna; kc.append(dot, document.createTextNode(' ' + k.nama));
 td(p.sumber); td([p.desa, p.kecamatan, p.kabkota].filter(Boolean).join(', ')); td(p.lat.toFixed(5) + ', ' + p.long.toFixed(5), 'n');
 tr.style.cursor = 'pointer'; tr.onclick = () => { map.setView([p.lat, p.long], 15); el.scrollIntoView({ block: 'center' }); };
