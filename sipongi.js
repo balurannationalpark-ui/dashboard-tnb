@@ -4,11 +4,11 @@
 const API = 'https://opsroom.sipongidata.my.id/api/opsroom/indoHotspot';
 const SAT = ['NASA-MODIS', 'NASA-NOAA20', 'NASA-NOAA21'];
 const KONF = { low: { nama: 'Rendah', warna: '#2ecc71' }, medium: { nama: 'Sedang', warna: '#f1c40f' }, high: { nama: 'Tinggi', warna: '#e74c3c' } };
-// Sekitar kawasan TN Baluran (batas grid kerja + sekitar 5 km)
-const BALURAN = [[-8.04, 114.22], [-7.65, 114.58]];
+// Tampilan awal peta: kawasan TN Baluran
+const BALURAN = [[-7.99, 114.27], [-7.70, 114.53]];
 const el = document.getElementById('smap');
 if (!el || !window.L) return;
-const S = { wilayah: '10', late: '24', konf: new Set(['low', 'medium', 'high']), data: [], waktu: null, dipas: false };
+const S = { wilayah: '10', periode: 'late:24', batas: null, konf: new Set(['low', 'medium', 'high']), data: [], waktu: null, dipas: false };
 const map = L.map(el).fitBounds(BALURAN);
 L.control.scale({ imperial: false }).addTo(map);
 const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Citra &copy; Esri, Maxar, Earthstar Geographics' }).addTo(map);
@@ -17,28 +17,42 @@ const label = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/
 map.createPane('hs'); map.getPane('hs').style.zIndex = 450;
 const titik = L.layerGroup().addTo(map);
 const ctl = L.control.layers({ 'Citra satelit (Esri)': esri, 'OpenStreetMap': osm }, { 'Label wilayah': label, 'Titik panas SiPongi': titik }, { collapsed: false }).addTo(map);
-// Lapisan kawasan dari config.js (grid kerja, batas kawasan bila sudah ditambahkan)
-(window.PETA_LAPISAN || []).forEach((cfg) => {
-fetch(cfg.berkas).then((r) => r.json()).then((gj) => {
+// Lapisan kawasan dari config.js. Batas penyaring titik: lapisan dengan batas:true (KML batas kawasan),
+// selama belum ada dipakai gabungan petak grid kerja.
+const lapisan = window.PETA_LAPISAN || [];
+const sumberBatas = lapisan.find((c) => c.batas) || lapisan.find((c) => c.grid);
+const siapBatas = Promise.all(lapisan.map((cfg) => fetch(cfg.berkas).then((r) => r.json()).then((gj) => {
 const lyr = L.geoJSON(gj, { interactive: false, style: { color: cfg.warna || '#d6127e', weight: cfg.grid ? 0.8 : 2.5, fill: false, opacity: cfg.grid ? 0.6 : 1 } });
 if (cfg.tampil || cfg.batas) lyr.addTo(map);
 ctl.addOverlay(lyr, cfg.nama);
-}).catch(() => {});
-});
+if (cfg === sumberBatas) S.batas = poligon(gj);
+}).catch(() => {})));
+function poligon(gj) {
+const out = [];
+const add = (g) => { if (!g) return; if (g.type === 'Polygon') out.push(g.coordinates); else if (g.type === 'MultiPolygon') g.coordinates.forEach((c) => out.push(c)); else if (g.type === 'GeometryCollection') g.geometries.forEach(add); };
+(gj.features || [gj]).forEach((f) => add(f.geometry || f));
+return out.map((rings) => { let a = 180, b = -180, c = 90, d = -90; rings[0].forEach(([x, y]) => { a = Math.min(a, x); b = Math.max(b, x); c = Math.min(c, y); d = Math.max(d, y); }); return { rings, bb: [a, b, c, d] }; });
+}
+function diRing(x, y, r) { let ins = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) ins = !ins; } return ins; }
+function diKawasan(p) {
+if (!S.batas) return false;
+return S.batas.some(({ rings, bb }) => p.long >= bb[0] && p.long <= bb[1] && p.lat >= bb[2] && p.lat <= bb[3] && diRing(p.long, p.lat, rings[0]) && !rings.slice(1).some((h) => diRing(p.long, p.lat, h)));
+}
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const diBaluran = (p) => p.lat >= BALURAN[0][0] && p.lat <= BALURAN[1][0] && p.long >= BALURAN[0][1] && p.long <= BALURAN[1][1];
 const $ = (id) => document.getElementById(id);
 async function muat() {
 const st = $('sp-status');
 st.textContent = 'Memuat titik panas dari SiPongi…';
-const q = new URLSearchParams({ wilayah: 'IN', filterperiode: 'false', from: '', to: '', late: S.late, provinsi: S.wilayah, kabkota: '' });
+const [jenis, a, b] = S.periode.split(':');
+const q = new URLSearchParams(jenis === 'late' ? { wilayah: 'IN', filterperiode: 'false', from: '', to: '', late: a, provinsi: S.wilayah, kabkota: '' } : { wilayah: 'IN', filterperiode: '1', from: a, to: b, late: '0', provinsi: S.wilayah, kabkota: '' });
 SAT.forEach((s) => q.append('satelit[]', s));
 ['low', 'medium', 'high'].forEach((c) => q.append('confidence[]', c));
 try {
 const r = await fetch(API + '?' + q.toString(), { cache: 'no-store' });
 if (!r.ok) throw new Error('HTTP ' + r.status);
 const gj = await r.json();
-S.data = (gj.features || []).map((f) => f.properties).filter((p) => typeof p.lat === 'number' && typeof p.long === 'number');
+await siapBatas;
+S.data = (gj.features || []).map((f) => f.properties).filter((p) => typeof p.lat === 'number' && typeof p.long === 'number' && diKawasan(p));
 S.waktu = new Date();
 gambar();
 } catch (e) {
@@ -55,28 +69,48 @@ L.circleMarker([p.lat, p.long], { pane: 'hs', radius: 6, color: '#fff', weight: 
 .bindTooltip(['<b>Titik panas · kepercayaan ' + esc(k.nama) + '</b>', esc(p.date_hotspot) + ' WIB', esc(p.sumber), esc([p.desa, p.kecamatan, p.kabkota].filter(Boolean).join(', ')), p.kawasan ? 'Kawasan: ' + esc(p.kawasan) : '', p.lat.toFixed(5) + ', ' + p.long.toFixed(5)].filter(Boolean).join('<br>'))
 .addTo(titik);
 });
-const dekat = rows.filter(diBaluran);
 $('sp-total').textContent = rows.length.toLocaleString('id-ID');
-$('sp-baluran').textContent = dekat.length.toLocaleString('id-ID');
 ['low', 'medium', 'high'].forEach((c) => { $('sp-n-' + c).textContent = S.data.filter((p) => p.confidence_level === c).length.toLocaleString('id-ID'); });
-$('sp-status').textContent = 'Diperbarui ' + S.waktu.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) + '. Dimuat ulang otomatis setiap 10 menit.';
-const tb = $('sp-tabel');
-if (!dekat.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.className = 'btn-empty'; td.textContent = 'Tidak ada titik panas di sekitar TN Baluran pada periode ini.'; tr.append(td); tb.replaceChildren(tr); return; }
-tb.replaceChildren(...dekat.sort((a, b) => String(b.date_hotspot_ori).localeCompare(String(a.date_hotspot_ori))).map((p, i) => {
+const sel = $('sp-periode'); $('sp-periode-lbl').textContent = sel.options[sel.selectedIndex].text.toLowerCase();
+$('sp-status').textContent = 'Diperbarui ' + S.waktu.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) + '. Dimuat ulang otomatis setiap 10 menit.' + (lapisan.some((c) => c.batas) ? '' : ' Sementara batas kawasan memakai gabungan petak grid kerja.');
+S.rows = rows.slice().sort((a, b) => String(b.date_hotspot_ori).localeCompare(String(a.date_hotspot_ori)));
+dash.draw('sp_tabel');
+}
+dash.draw('sp_tabel', (tb) => {
+const rows = S.rows;
+if (!rows) return;
+if (!rows.length) { window.BTN.pager(tb, 0, 0); const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.className = 'btn-empty'; td.textContent = 'Tidak ada titik panas di dalam kawasan TN Baluran pada periode ini.'; tr.append(td); tb.replaceChildren(tr); return; }
+const awal = rows.length;
+const hal = window.BTN.paginate(tb, rows);
+const off = rows.indexOf(hal[0]);
+tb.replaceChildren(...hal.map((p, i) => {
 const tr = document.createElement('tr');
 const td = (t, c) => { const d = document.createElement('td'); d.textContent = t; if (c) d.className = c; tr.append(d); return d; };
-td(i + 1, 'n'); td(p.date_hotspot); const k = KONF[p.confidence_level] || { nama: p.confidence_level, warna: '#999' };
+td(off + i + 1, 'n'); td(p.date_hotspot); const k = KONF[p.confidence_level] || { nama: p.confidence_level, warna: '#999' };
 const kc = td(''); const dot = document.createElement('i'); dot.className = 'pt-dot'; dot.style.background = k.warna; kc.append(dot, document.createTextNode(' ' + k.nama));
 td(p.sumber); td([p.desa, p.kecamatan, p.kabkota].filter(Boolean).join(', ')); td(p.lat.toFixed(5) + ', ' + p.long.toFixed(5), 'n');
-tr.style.cursor = 'pointer'; tr.onclick = () => { map.setView([p.lat, p.long], 14); el.scrollIntoView({ block: 'center' }); };
+tr.style.cursor = 'pointer'; tr.onclick = () => { map.setView([p.lat, p.long], 15); el.scrollIntoView({ block: 'center' }); };
 return tr;
 }));
-}
-$('sp-wilayah').onchange = (e) => { S.wilayah = e.target.value; muat(); };
-$('sp-late').onchange = (e) => { S.late = e.target.value; muat(); };
+});
+// Pilihan periode: 24 jam s.d. 30 hari, tiap bulan tahun ini dan tahun lalu, dan setahun penuh
+(function () {
+const sel = $('sp-periode'); const BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const now = new Date(); const th = now.getFullYear();
+const pad = (n) => String(n).padStart(2, '0');
+const grp = (label, opts) => { const g = document.createElement('optgroup'); g.label = label; opts.forEach(([v, t]) => g.append(new Option(t, v))); sel.append(g); };
+grp('Terkini', [['late:24', '24 jam terakhir'], ['late:72', '3 hari terakhir'], ['late:168', '7 hari terakhir'], ['late:720', '30 hari terakhir']]);
+[th, th - 1].forEach((y) => {
+const akhirBln = y === th ? now.getMonth() : 11;
+const opts = [['range:' + y + '-01-01:' + y + '-12-31', 'Sepanjang tahun ' + y]];
+for (let m = akhirBln; m >= 0; m--) opts.push(['range:' + y + '-' + pad(m + 1) + '-01:' + y + '-' + pad(m + 1) + '-' + pad(new Date(y, m + 1, 0).getDate()), BLN[m] + ' ' + y]);
+grp('Tahun ' + y, opts);
+});
+sel.value = S.periode;
+sel.onchange = () => { S.periode = sel.value; muat(); };
+})();
 ['low', 'medium', 'high'].forEach((c) => { $('sp-k-' + c).onchange = (e) => { if (e.target.checked) S.konf.add(c); else S.konf.delete(c); gambar(); }; });
 $('sp-baluran-btn').onclick = () => map.fitBounds(BALURAN);
-$('sp-semua-btn').onclick = () => { const b = titik.getLayers().map((m) => m.getLatLng()); if (b.length) map.fitBounds(L.latLngBounds(b).pad(0.1)); };
 $('sp-muat').onclick = muat;
 window.SP = { awal: () => { map.invalidateSize(); if (!S.dipas && el.clientWidth > 0) { S.dipas = true; map.fitBounds(BALURAN); } } };
 muat();
