@@ -55,10 +55,10 @@
 .map-logo{background:rgba(15,20,18,.55);padding:6px 10px;border-radius:8px;line-height:0;backdrop-filter:blur(2px)}
 .map-logo img{height:56px;width:auto;max-width:42vw;object-fit:contain}
 @media (max-width:600px){.map-logo img{height:38px}}
-.ews-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--cds-gap-md);align-items:start}
-@media (max-width:900px){.ews-grid{grid-template-columns:1fr}}
-.cctv-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.cctv-card:first-child{grid-column:1/-1}
+.ews-grid{display:grid;grid-template-columns:1fr;gap:var(--cds-gap-md)}
+.cctv-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:1000px){.cctv-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.cctv-grid{grid-template-columns:1fr 1fr}}
 .cctv-judul{font-size:var(--cds-font-size-caption);font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px}
 .cctv-dot{width:8px;height:8px;border-radius:50%;background:#8a948f;display:inline-block}
 .cctv-dot.on{background:#e74c3c;box-shadow:0 0 0 3px rgba(231,76,60,.25)}
