@@ -25,6 +25,7 @@ if (!this._klikTetap) {
 this._klikTetap = true;
 this.on('click', (e) => {
 const t = this.getTooltip(); if (!t || !this._map) return;
+L.DomEvent.stop(e);
 const teks = typeof t._content === 'function' ? t._content(this) : t._content;
 this.closeTooltip();
 L.popup({ maxWidth: 320, autoPan: true }).setLatLng(e.latlng).setContent(teks).openOn(this._map);
