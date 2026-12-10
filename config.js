@@ -28,15 +28,6 @@ window.PETA_LAPISAN = [
 { id: 'resor', nama: 'Batas Resor 2026', berkas: 'data/batas_resor_2026.geojson?v=2', warna: '#ffffff', tampil: true, batas: true, tebal: 3,
   warnaFitur: { 'Resor Merak Banyuputih': '#ff3b30', 'Resor Perengan Banyuputih': '#ffcc00', 'Resor Watunumpuk Banyuputih': '#00e5ff', 'Resor Bitakol Banyuputih': '#ff9500', 'Resor Randuagung Banyuputih': '#7dff3c', 'Resor Balanan Banyuputih': '#ff4fd8', 'Resor Bama Banyuputih': '#ffffff' } },
 ];
-// Kamera CCTV untuk halaman EWS. JANGAN menulis IP/kata sandi kamera di sini (repo publik).
-// url: alamat siaran https (jenis 'hls' untuk .m3u8, 'iframe' untuk halaman pemutar, 'mjpeg', atau 'snapshot' gambar diam yang disegarkan).
-window.EWS_CCTV = [
-{ nama: 'CCTV 1', url: '', jenis: '' },
-{ nama: 'CCTV 2', url: '', jenis: '' },
-{ nama: 'CCTV 3', url: '', jenis: '' },
-{ nama: 'CCTV 4', url: '', jenis: '' },
-{ nama: 'CCTV 5', url: '', jenis: '' },
-];
 // Warna garis untuk satu fitur lapisan
 window.warnaLapisan = (cfg, f) => (cfg.warnaFitur && f && f.properties && cfg.warnaFitur[f.properties.name]) || cfg.warna || '#d6127e';
 })();
