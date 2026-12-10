@@ -112,7 +112,62 @@ sel.onchange = () => { S.periode = sel.value; muat(); };
 ['low', 'medium', 'high'].forEach((c) => { $('sp-k-' + c).onchange = (e) => { if (e.target.checked) S.konf.add(c); else S.konf.delete(c); gambar(); }; });
 $('sp-baluran-btn').onclick = () => map.fitBounds(BALURAN);
 $('sp-muat').onclick = muat;
-window.SP = { awal: () => { map.invalidateSize(); if (!S.dipas && el.clientWidth > 0) { S.dipas = true; map.fitBounds(BALURAN); } } };
+// Notifikasi titik panas baru di dalam kawasan (24 jam terakhir), dicek setiap 10 menit.
+// Titik yang sudah pernah dilihat di peramban ini diingat, jadi lencana merah hanya muncul untuk titik baru.
+const KUNCI = 'sp_dilihat';
+const kunci = (p) => p.date_hotspot_ori + '|' + p.lat.toFixed(4) + '|' + p.long.toFixed(4);
+const tab = document.querySelector('.btn-tab[data-tab="sipongi"]');
+const lencana = document.createElement('span'); lencana.className = 'sp-badge'; lencana.hidden = true; tab && tab.append(lencana);
+const judulAsli = document.title;
+const baca = () => { try { return JSON.parse(localStorage.getItem(KUNCI)); } catch (e) { return null; } };
+const tulis = (arr) => { try { localStorage.setItem(KUNCI, JSON.stringify(arr.slice(-500))); } catch (e) {} };
+S.baru = new Set();
+const lingkar = L.layerGroup().addTo(map);
+function tandaiBaru(list) {
+lingkar.clearLayers();
+list.forEach((p) => L.circleMarker([p.lat, p.long], { pane: 'hs', radius: 13, color: '#e74c3c', weight: 3, fill: false, className: 'sp-pulse', interactive: false }).addTo(lingkar));
+}
+function lencanaTampil(n) {
+lencana.hidden = !n; lencana.textContent = n > 99 ? '99+' : String(n);
+lencana.title = n + ' titik panas baru di dalam kawasan TN Baluran';
+document.title = n ? '(' + n + ') Titik panas baru · ' + judulAsli : judulAsli;
+const info = $('sp-baru');
+if (info) { info.hidden = !n; info.textContent = n ? '🔴 ' + n + ' titik panas baru terdeteksi di dalam kawasan dalam 24 jam terakhir (ditandai lingkaran merah di peta).' : ''; }
+}
+function sedangDilihat() { const sec = document.getElementById('sipongi'); return sec && !sec.hidden && document.visibilityState === 'visible'; }
+async function cekBaru() {
+const q = new URLSearchParams({ wilayah: 'IN', filterperiode: 'false', from: '', to: '', late: '24', provinsi: S.wilayah, kabkota: '' });
+SAT.forEach((x) => q.append('satelit[]', x)); ['low', 'medium', 'high'].forEach((c) => q.append('confidence[]', c));
+try {
+const gj = await (await fetch(API + '?' + q.toString(), { cache: 'no-store' })).json();
+await siapBatas;
+const kini = (gj.features || []).map((f) => f.properties).filter((p) => typeof p.lat === 'number' && typeof p.long === 'number' && diKawasan(p));
+const lama = baca();
+if (lama === null) { tulis(kini.map(kunci)); return; } // kunjungan pertama: anggap semua sudah dilihat
+const seen = new Set(lama);
+const baru = kini.filter((p) => !seen.has(kunci(p)));
+baru.forEach((p) => S.baru.add(kunci(p)));
+const aktif = kini.filter((p) => S.baru.has(kunci(p)));
+tandaiBaru(aktif);
+lencanaTampil(aktif.length);
+if (baru.length && window.Notification && Notification.permission === 'granted' && !sedangDilihat()) new Notification('Titik panas baru di TN Baluran', { body: baru.length + ' titik panas baru terdeteksi SiPongi di dalam kawasan.', icon: 'favicon.png' });
+if (sedangDilihat()) sudahDilihat(kini);
+} catch (e) { console.warn('Cek titik baru gagal', e); }
+}
+function sudahDilihat(kini) {
+const lama = new Set(baca() || []); (kini || []).forEach((p) => lama.add(kunci(p))); S.baru.forEach((k) => lama.add(k)); tulis([...lama]);
+lencana.hidden = true; document.title = judulAsli;
+// lingkaran merah dan keterangan tetap terlihat sampai pemeriksaan berikutnya
+setTimeout(() => { if (sedangDilihat()) { S.baru.clear(); } }, 60 * 1000);
+}
+window.SP = { awal: () => { map.invalidateSize(); if (!S.dipas && el.clientWidth > 0) { S.dipas = true; map.fitBounds(BALURAN); } if (S.baru.size) sudahDilihat([]); }, cek: () => cekBaru() };
+const nb = $('sp-notif');
+if (nb) {
+if (!window.Notification || Notification.permission !== 'default') nb.hidden = true;
+nb.onclick = () => Notification.requestPermission().then(() => { nb.hidden = true; });
+}
+document.addEventListener('visibilitychange', () => { if (sedangDilihat() && S.baru.size) sudahDilihat([]); });
 muat();
-setInterval(muat, 10 * 60 * 1000);
+cekBaru();
+setInterval(() => { muat(); cekBaru(); }, 10 * 60 * 1000);
 })();
