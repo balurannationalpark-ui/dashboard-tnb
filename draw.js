@@ -129,9 +129,35 @@ svg.append('g').selectAll('g').data(st).join('g').style('fill', (s) => col.get(s
 .on('mouseleave', () => tip.hide());
 };
 B.cell = (tr, text, cls) => { const td = document.createElement('td'); td.textContent = text == null ? '' : String(text); if (cls) td.className = cls; tr.appendChild(td); return td; };
+// Tabel daftar: 25 baris per halaman, tombol kiri, nomor halaman, tombol kanan
+B.PER = 25;
+B.paginate = (tb, data) => {
+const key = JSON.stringify(dash.params()) + '|' + data.length;
+if (tb._key !== key) { tb._key = key; tb._page = 0; }
+const n = Math.max(1, Math.ceil(data.length / B.PER));
+tb._page = Math.min(tb._page || 0, n - 1);
+B.pager(tb, tb._page, n, data.length);
+return data.slice(tb._page * B.PER, (tb._page + 1) * B.PER);
+};
+B.pager = (tb, page, n, total) => {
+const table = tb.closest('table'); if (!table) return;
+let nav = table._pager;
+if (!nav) { nav = document.createElement('nav'); nav.className = 'btn-pager'; nav.setAttribute('aria-label', 'Halaman tabel'); (table.parentElement.classList.contains('btn-tablewrap') ? table.parentElement : table).after(nav); table._pager = nav; }
+if (n <= 1) { nav.replaceChildren(); nav.hidden = true; return; }
+nav.hidden = false;
+const go = (p) => { tb._page = p; dash.draw(tb.dataset.draw); table.scrollIntoView({ block: 'nearest' }); };
+const btn = (label, p, opt = {}) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.className = 'btn-pg' + (opt.cur ? ' cur' : ''); if (opt.aria) b.setAttribute('aria-label', opt.aria); if (opt.cur) b.setAttribute('aria-current', 'page'); b.disabled = !!opt.dis; if (!opt.dis && !opt.cur) b.onclick = () => go(p); return b; };
+const nums = document.createElement('span'); nums.className = 'btn-pgnums';
+const show = new Set([0, n - 1, page - 1, page, page + 1].filter((i) => i >= 0 && i < n));
+let last = -1;
+[...show].sort((a, b) => a - b).forEach((i) => { if (i - last > 1) { const e = document.createElement('span'); e.className = 'btn-pgdots'; e.textContent = '…'; nums.append(e); } nums.append(btn(String(i + 1), i, { cur: i === page, aria: 'Halaman ' + (i + 1) })); last = i; });
+const info = document.createElement('span'); info.className = 'btn-pginfo'; info.textContent = (page * B.PER + 1) + '–' + Math.min((page + 1) * B.PER, total) + ' dari ' + total;
+nav.replaceChildren(btn('‹ Sebelumnya', page - 1, { dis: page === 0, aria: 'Halaman sebelumnya' }), nums, btn('Berikutnya ›', page + 1, { dis: page === n - 1, aria: 'Halaman berikutnya' }), info);
+};
 B.tableStatus = (tb, id, cols) => {
 const s = dash.data(id);
-if (s.status === 'ok') return s.data;
+if (s.status === 'ok') return B.paginate(tb, s.data);
+B.pager(tb, 0, 0);
 const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols; td.className = 'btn-empty';
 td.textContent = s.status === 'error' ? 'Data gagal dimuat dari Google Sheets.' : 'Memuat data…';
 tr.appendChild(td); tb.replaceChildren(tr); return null;
