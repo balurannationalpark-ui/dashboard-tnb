@@ -52,7 +52,7 @@ L.control.scale({ imperial: false }).addTo(map);
 fetch(cfg.berkas).then((r) => r.json()).then((gj) => {
 const lyr = L.geoJSON(gj, {
 style: (f) => ({ color: window.warnaLapisan(cfg, f), weight: cfg.grid ? 1 : cfg.tebal || 2.5, fill: !cfg.warnaFitur, fillOpacity: cfg.grid ? 0.02 : 0.08 }),
-onEachFeature: (f, l) => { const p = f.properties || {}; const t = Object.entries(p).filter(([, v]) => v).slice(0, 5).map(([k, v]) => k + ': ' + v).join('<br>'); if (t) l.bindTooltip('<b>' + esc(cfg.nama) + '</b><br>' + esc2(t), { sticky: true }); },
+onEachFeature: (f, l) => { const p = f.properties || {}; if (cfg.grid) { l.bindTooltip(() => '<b>Grid ' + esc(p.name) + '</b>' + (GEO.resorPetak(l) ? '<br>' + esc(GEO.resorPetak(l)) : ''), { sticky: true }); return; } const t = Object.entries(p).filter(([, v]) => v).slice(0, 5).map(([k, v]) => k + ': ' + v).join('<br>'); if (t) l.bindTooltip('<b>' + esc(cfg.nama) + '</b><br>' + esc2(t), { sticky: true }); },
 });
 if (cfg.tampil) lyr.addTo(map);
 if (cfg.warnaFitur) lyr.bringToFront();

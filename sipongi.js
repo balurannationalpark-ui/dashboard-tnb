@@ -25,7 +25,7 @@ const siapBatas = Promise.all(lapisan.map((cfg) => fetch(cfg.berkas).then((r) =>
 const lyr = L.geoJSON(gj, {
 interactive: !!cfg.grid,
 style: (f) => ({ color: window.warnaLapisan(cfg, f), weight: cfg.grid ? 0.8 : cfg.tebal || 2.5, fill: !!cfg.grid, fillOpacity: 0, opacity: cfg.grid ? 0.6 : 1 }),
-onEachFeature: cfg.grid ? (f, l) => { const n = (f.properties || {}).name; if (n != null) l.bindTooltip('Grid ' + esc(n), { sticky: true, direction: 'top' }); l.on('mouseover', () => l.setStyle({ weight: 2.5, opacity: 1 })); l.on('mouseout', () => l.setStyle({ weight: 0.8, opacity: 0.6 })); } : undefined,
+onEachFeature: cfg.grid ? (f, l) => { const n = (f.properties || {}).name; if (n != null) l.bindTooltip(() => '<b>Grid ' + esc(n) + '</b>' + (window.GEO && GEO.resorPetak(l) ? '<br>' + esc(GEO.resorPetak(l)) : ''), { sticky: true, direction: 'top' }); l.on('mouseover', () => l.setStyle({ weight: 2.5, opacity: 1 })); l.on('mouseout', () => l.setStyle({ weight: 0.8, opacity: 0.6 })); } : undefined,
 });
 if (cfg.grid) S.grid = poligon(gj);
 if (cfg.warnaFitur) { S.resor = poligon(gj); if (window.legendaLapisan) window.legendaLapisan(map, cfg); }

@@ -25,8 +25,8 @@ lk_proses: { csv: LKPUB, cols: [9] },
 window.PETA_LAPISAN = [
 { id: 'grid', nama: 'Grid Kerja TNB', berkas: 'data/grid_kerja_tnb.geojson', warna: '#9012d3', grid: true, tampil: true },
 // batas: true -> dipakai sebagai batas kawasan (penyaring titik panas SiPongi). warnaFitur: warna garis per nama fitur.
-{ id: 'resor', nama: 'Batas Resor 2026', berkas: 'data/batas_resor_2026.geojson', warna: '#ffffff', tampil: true, batas: true, tebal: 3,
-  warnaFitur: { 'Resor Merak': '#ff3b30', 'Resor Perengan': '#ffcc00', 'Resor Watunumpuk': '#00e5ff', 'Resor Bitakol': '#ff9500', 'Resor Randuagung': '#7dff3c', 'Resor Balanan': '#ff4fd8', 'Resor Bama': '#ffffff' } },
+{ id: 'resor', nama: 'Batas Resor 2026', berkas: 'data/batas_resor_2026.geojson?v=2', warna: '#ffffff', tampil: true, batas: true, tebal: 3,
+  warnaFitur: { 'Resor Merak Banyuputih': '#ff3b30', 'Resor Perengan Banyuputih': '#ffcc00', 'Resor Watunumpuk Banyuputih': '#00e5ff', 'Resor Bitakol Banyuputih': '#ff9500', 'Resor Randuagung Banyuputih': '#7dff3c', 'Resor Balanan Banyuputih': '#ff4fd8', 'Resor Bama Banyuputih': '#ffffff' } },
 ];
 // Warna garis untuk satu fitur lapisan
 window.warnaLapisan = (cfg, f) => (cfg.warnaFitur && f && f.properties && cfg.warnaFitur[f.properties.name]) || cfg.warna || '#d6127e';
