@@ -55,6 +55,16 @@
 .map-logo{background:rgba(15,20,18,.55);padding:6px 10px;border-radius:8px;line-height:0;backdrop-filter:blur(2px)}
 .map-logo img{height:56px;width:auto;max-width:42vw;object-fit:contain}
 @media (max-width:600px){.map-logo img{height:38px}}
+.ews-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--cds-gap-md);align-items:start}
+@media (max-width:900px){.ews-grid{grid-template-columns:1fr}}
+.cctv-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cctv-card:first-child{grid-column:1/-1}
+.cctv-judul{font-size:var(--cds-font-size-caption);font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px}
+.cctv-dot{width:8px;height:8px;border-radius:50%;background:#8a948f;display:inline-block}
+.cctv-dot.on{background:#e74c3c;box-shadow:0 0 0 3px rgba(231,76,60,.25)}
+.cctv-layar{aspect-ratio:16/9;background:#0b0f0d;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cctv-layar iframe,.cctv-layar video,.cctv-layar img{width:100%;height:100%;border:0;object-fit:cover;display:block}
+.cctv-kosong{color:#8a948f;font-size:12px;text-align:center;padding:8px;margin:0}
 .btn-theme{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer}
 .btn-theme:hover{background:rgba(255,255,255,.12)}
 *{box-sizing:border-box}
@@ -146,7 +156,7 @@ body{margin:0;background:var(--page-bg);color:var(--color-fg);font:15px/1.5 var(
 <button class="btn-tab" role="tab" data-tab="pelanggaran" aria-selected="false">Pelanggaran</button>
 <button class="btn-tab" role="tab" data-tab="pnbp" aria-selected="false">PNBP</button>
 <button class="btn-tab" role="tab" data-tab="peta" aria-selected="false">Peta</button>
-<button class="btn-tab" role="tab" data-tab="sipongi" aria-selected="false">Peta SiPongi</button>
+<button class="btn-tab" role="tab" data-tab="sipongi" aria-selected="false">EWS</button>
 </nav>
 <section class="btn-sec" id="ringkasan">
 <h2>Ringkasan tahun <span data-draw="tahunlabel">—</span><span data-draw="filterlabel"></span></h2>
@@ -363,7 +373,7 @@ body{margin:0;background:var(--page-bg);color:var(--color-fg);font:15px/1.5 var(
 </div>
 </section>
 <section class="btn-sec" id="sipongi" hidden>
-<h2>Peta SiPongi: titik panas terkini</h2>
+<h2>Early Warning System: titik panas SiPongi dan CCTV</h2>
 <p class="btn-lede">Titik panas (hotspot) dibaca langsung dari layanan data <a href="https://sipongi.gakkum.kehutanan.go.id/peta" target="_blank" rel="noopener">SiPongi Kementerian Kehutanan</a> (satelit NASA MODIS, NOAA-20 dan NOAA-21), dan dimuat ulang otomatis setiap 10 menit. Hanya titik yang jatuh di dalam kawasan TN Baluran yang ditampilkan. Warna titik menunjukkan tingkat kepercayaan. Arahkan kursor ke titik untuk melihat rinciannya.</p>
 <div class="sp-bar">
 <label>Periode <select class="dash-select" id="sp-periode"></select></label>
@@ -378,7 +388,10 @@ body{margin:0;background:var(--page-bg);color:var(--color-fg);font:15px/1.5 var(
 <div class="btn-card"><h3>Titik panas di dalam kawasan TN Baluran</h3><span class="btn-big" id="sp-total">–</span><p class="btn-note"><span id="sp-periode-lbl">24 jam terakhir</span>, sesuai tingkat kepercayaan yang dipilih</p></div>
 </div>
 <p class="sp-alert" id="sp-baru" hidden></p>
+<div class="ews-grid">
 <div class="btn-card pt-mapcard"><div id="smap"></div></div>
+<div class="btn-card ews-cctvcard"><h3>CCTV kawasan</h3><div id="ews-cctv" class="cctv-grid"></div></div>
+</div>
 <p class="btn-note" id="sp-status">Memuat…</p>
 <div class="btn-card">
 <h3>Daftar titik panas di dalam kawasan TN Baluran</h3>
@@ -395,14 +408,15 @@ body{margin:0;background:var(--page-bg);color:var(--color-fg);font:15px/1.5 var(
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="config.js?v=18"></script>
-<script src="dash.js?v=18"></script>
-<script src="data.js?v=18"></script>
-<script src="draw.js?v=18"></script>
-<script src="geo.js?v=18"></script>
-<script src="peta.js?v=18"></script>
-<script src="filter.js?v=18"></script>
-<script src="sipongi.js?v=18"></script>
+<script src="config.js?v=19"></script>
+<script src="dash.js?v=19"></script>
+<script src="data.js?v=19"></script>
+<script src="draw.js?v=19"></script>
+<script src="geo.js?v=19"></script>
+<script src="peta.js?v=19"></script>
+<script src="filter.js?v=19"></script>
+<script src="cctv.js?v=19"></script>
+<script src="sipongi.js?v=19"></script>
 <script>dash.start();</script>
 </body>
 </html>
