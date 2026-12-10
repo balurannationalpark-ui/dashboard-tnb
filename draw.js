@@ -129,8 +129,8 @@ svg.append('g').selectAll('g').data(st).join('g').style('fill', (s) => col.get(s
 .on('mouseleave', () => tip.hide());
 };
 B.cell = (tr, text, cls) => { const td = document.createElement('td'); td.textContent = text == null ? '' : String(text); if (cls) td.className = cls; tr.appendChild(td); return td; };
-// Tabel daftar: 25 baris per halaman, tombol kiri, nomor halaman, tombol kanan
-B.PER = 25;
+// Tabel daftar: 20 baris per halaman, tombol kiri, nomor halaman, tombol kanan
+B.PER = 20;
 B.paginate = (tb, data) => {
 const key = JSON.stringify(dash.params()) + '|' + data.length;
 if (tb._key !== key) { tb._key = key; tb._page = 0; }
