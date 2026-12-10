@@ -16,12 +16,23 @@ GEO.resorDi = (lat, lon) => { const r = diPoli(GEO.resor, lat, lon); return r ? 
 // nama resor untuk sebuah petak grid (dari titik tengah petak)
 GEO.resorPetak = (layer) => { if (!layer._resor && GEO.resor) { const c = layer.getBounds().getCenter(); layer._resor = GEO.resorDi(c.lat, c.lng) || '-'; } return layer._resor && layer._resor !== '-' ? layer._resor : null; };
 // Klik pada objek peta: informasi tooltip ditampilkan sebagai popup yang tetap terbuka sampai ditutup
-GEO.klikTetap = (map) => map.on('click', (e) => {
-const l = e.sourceTarget;
-if (!l || l === map || !l.getTooltip || !l.getTooltip()) return;
-const t = l.getTooltip(); const isi = typeof t._content === 'function' ? t._content(l) : t._content;
-l.closeTooltip();
-L.popup({ maxWidth: 320, autoPan: true }).setLatLng(e.latlng).setContent(isi).openOn(map);
+if (window.L && !L.Layer.prototype._klikTetapPasang) {
+const asli = L.Layer.prototype.bindTooltip;
+L.Layer.prototype._klikTetapPasang = true;
+L.Layer.prototype.bindTooltip = function (isi, opsi) {
+const hasil = asli.call(this, isi, opsi);
+if (!this._klikTetap) {
+this._klikTetap = true;
+this.on('click', (e) => {
+const t = this.getTooltip(); if (!t || !this._map) return;
+const teks = typeof t._content === 'function' ? t._content(this) : t._content;
+this.closeTooltip();
+L.popup({ maxWidth: 320, autoPan: true }).setLatLng(e.latlng).setContent(teks).openOn(this._map);
 });
+}
+return hasil;
+};
+}
+GEO.klikTetap = () => {};
 window.GEO = GEO;
 })();
