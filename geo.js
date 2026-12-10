@@ -35,5 +35,12 @@ return hasil;
 };
 }
 GEO.klikTetap = () => {};
+// Logo Balai TN Baluran di pojok kiri atas peta; tombol zoom dipindah ke bawah logo
+GEO.logo = (map) => {
+const c = L.control({ position: 'topleft' });
+c.onAdd = () => { const d = L.DomUtil.create('div', 'map-logo'); d.innerHTML = '<img src="logo_peta.png?v=1" alt="Balai Taman Nasional Baluran">'; L.DomEvent.disableClickPropagation(d); return d; };
+c.addTo(map);
+if (map.zoomControl) { map.zoomControl.remove(); map.zoomControl.addTo(map); }
+};
 window.GEO = GEO;
 })();

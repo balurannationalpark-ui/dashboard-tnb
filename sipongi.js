@@ -12,6 +12,7 @@ const S = { wilayah: '10', periode: 'late:24', batas: null, konf: new Set(['low'
 const map = L.map(el).fitBounds(BALURAN);
 L.control.scale({ imperial: false }).addTo(map);
 window.GEO && GEO.klikTetap(map);
+window.GEO && GEO.logo(map);
 const esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Citra &copy; Esri, Maxar, Earthstar Geographics' }).addTo(map);
 const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; kontributor OpenStreetMap' });
 const label = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 });
