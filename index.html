@@ -47,6 +47,9 @@
 .sp-alert{margin:0;padding:10px 14px;border-radius:8px;background:color-mix(in srgb,#e74c3c 14%,transparent);border:1px solid #e74c3c;color:var(--color-fg);font-weight:600}
 .sp-pulse{animation:sp-denyut 1.6s ease-out infinite;transform-origin:center;transform-box:fill-box}
 @keyframes sp-denyut{0%{opacity:1}100%{opacity:.15}}
+.lg-resor{background:rgba(20,26,23,.82);color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;line-height:1.5;display:flex;flex-direction:column}
+.lg-resor b{font-weight:600;margin-bottom:2px}
+.lg-resor i{display:inline-block;width:18px;height:0;border-top:3px solid;margin-right:6px;vertical-align:middle}
 .btn-theme{font:inherit;font-size:var(--cds-font-size-caption);padding:6px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer}
 .btn-theme:hover{background:rgba(255,255,255,.12)}
 *{box-sizing:border-box}
@@ -376,7 +379,7 @@ body{margin:0;background:var(--page-bg);color:var(--color-fg);font:15px/1.5 var(
 <h3>Daftar titik panas di dalam kawasan TN Baluran</h3>
 <div class="btn-tablewrap">
 <table class="btn-table">
-<thead><tr><th class="n">No</th><th>Waktu</th><th class="n">Grid</th><th>Kepercayaan</th><th>Satelit</th><th>Lokasi</th><th class="n">Koordinat</th></tr></thead>
+<thead><tr><th class="n">No</th><th>Waktu</th><th>Resor</th><th class="n">Grid</th><th>Kepercayaan</th><th>Satelit</th><th>Lokasi</th><th class="n">Koordinat</th></tr></thead>
 <tbody id="sp-tabel" data-draw="sp_tabel"></tbody>
 </table>
 </div>
@@ -387,13 +390,13 @@ body{margin:0;background:var(--page-bg);color:var(--color-fg);font:15px/1.5 var(
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="config.js?v=11"></script>
-<script src="dash.js?v=11"></script>
-<script src="data.js?v=11"></script>
-<script src="draw.js?v=11"></script>
-<script src="peta.js?v=11"></script>
-<script src="filter.js?v=11"></script>
-<script src="sipongi.js?v=11"></script>
+<script src="config.js?v=12"></script>
+<script src="dash.js?v=12"></script>
+<script src="data.js?v=12"></script>
+<script src="draw.js?v=12"></script>
+<script src="peta.js?v=12"></script>
+<script src="filter.js?v=12"></script>
+<script src="sipongi.js?v=12"></script>
 <script>dash.start();</script>
 </body>
 </html>

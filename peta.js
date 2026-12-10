@@ -51,14 +51,22 @@ L.control.scale({ imperial: false }).addTo(map);
 (window.PETA_LAPISAN || []).forEach((cfg) => {
 fetch(cfg.berkas).then((r) => r.json()).then((gj) => {
 const lyr = L.geoJSON(gj, {
-style: { color: cfg.warna || '#d6127e', weight: cfg.grid ? 1 : 2.5, fillOpacity: cfg.grid ? 0.02 : 0.08 },
+style: (f) => ({ color: window.warnaLapisan(cfg, f), weight: cfg.grid ? 1 : cfg.tebal || 2.5, fill: !cfg.warnaFitur, fillOpacity: cfg.grid ? 0.02 : 0.08 }),
 onEachFeature: (f, l) => { const p = f.properties || {}; const t = Object.entries(p).filter(([, v]) => v).slice(0, 5).map(([k, v]) => k + ': ' + v).join('<br>'); if (t) l.bindTooltip('<b>' + esc(cfg.nama) + '</b><br>' + esc2(t), { sticky: true }); },
 });
 if (cfg.tampil) lyr.addTo(map);
+if (cfg.warnaFitur) lyr.bringToFront();
 ctl.addOverlay(lyr, cfg.nama);
+if (cfg.warnaFitur) legendaLapisan(map, cfg);
 PT.lapisan.set(cfg.id, lyr);
 }).catch((e) => console.warn('Lapisan gagal dimuat', cfg.berkas, e));
 });
+function legendaLapisan(m, cfg) {
+const c = L.control({ position: 'bottomright' });
+c.onAdd = () => { const d = L.DomUtil.create('div', 'lg-resor'); d.innerHTML = '<b>' + esc(cfg.nama) + '</b>' + Object.entries(cfg.warnaFitur).map(([n, w]) => '<span><i style="border-color:' + w + '"></i>' + esc(n) + '</span>').join(''); return d; };
+c.addTo(m);
+}
+window.legendaLapisan = legendaLapisan;
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
 function esc2(s) { return s.split('<br>').map(esc).join('<br>'); }
 PT.esc = esc;

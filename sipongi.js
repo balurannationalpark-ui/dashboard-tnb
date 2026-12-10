@@ -24,11 +24,13 @@ const sumberBatas = lapisan.find((c) => c.batas) || lapisan.find((c) => c.grid);
 const siapBatas = Promise.all(lapisan.map((cfg) => fetch(cfg.berkas).then((r) => r.json()).then((gj) => {
 const lyr = L.geoJSON(gj, {
 interactive: !!cfg.grid,
-style: { color: cfg.warna || '#d6127e', weight: cfg.grid ? 0.8 : 2.5, fill: !!cfg.grid, fillOpacity: 0, opacity: cfg.grid ? 0.6 : 1 },
+style: (f) => ({ color: window.warnaLapisan(cfg, f), weight: cfg.grid ? 0.8 : cfg.tebal || 2.5, fill: !!cfg.grid, fillOpacity: 0, opacity: cfg.grid ? 0.6 : 1 }),
 onEachFeature: cfg.grid ? (f, l) => { const n = (f.properties || {}).name; if (n != null) l.bindTooltip('Grid ' + esc(n), { sticky: true, direction: 'top' }); l.on('mouseover', () => l.setStyle({ weight: 2.5, opacity: 1 })); l.on('mouseout', () => l.setStyle({ weight: 0.8, opacity: 0.6 })); } : undefined,
 });
 if (cfg.grid) S.grid = poligon(gj);
+if (cfg.warnaFitur) { S.resor = poligon(gj); if (window.legendaLapisan) window.legendaLapisan(map, cfg); }
 if (cfg.tampil || cfg.batas) lyr.addTo(map);
+if (cfg.warnaFitur) lyr.bringToFront();
 ctl.addOverlay(lyr, cfg.nama);
 if (cfg === sumberBatas) S.batas = poligon(gj);
 }).catch(() => {})));
@@ -60,7 +62,7 @@ if (!r.ok) throw new Error('HTTP ' + r.status);
 const gj = await r.json();
 await siapBatas;
 S.data = (gj.features || []).map((f) => f.properties).filter((p) => typeof p.lat === 'number' && typeof p.long === 'number' && diKawasan(p));
-S.data.forEach((p) => { p.grid = gridDari(p); });
+S.data.forEach((p) => { p.grid = gridDari(p); const r = diPoli(S.resor, p); p.resor = r ? r.name : null; });
 S.waktu = new Date();
 gambar();
 } catch (e) {
@@ -74,7 +76,7 @@ titik.clearLayers();
 rows.forEach((p) => {
 const k = KONF[p.confidence_level] || { nama: p.confidence_level, warna: '#999' };
 L.circleMarker([p.lat, p.long], { pane: 'hs', radius: 6, color: '#fff', weight: 1.2, fillColor: k.warna, fillOpacity: 0.95 })
-.bindTooltip(['<b>Titik panas · kepercayaan ' + esc(k.nama) + '</b>', esc(p.date_hotspot) + ' WIB', p.grid != null ? '<b>Grid ' + esc(p.grid) + '</b>' : '', esc(p.sumber), esc([p.desa, p.kecamatan, p.kabkota].filter(Boolean).join(', ')), p.kawasan ? 'Kawasan: ' + esc(p.kawasan) : '', p.lat.toFixed(5) + ', ' + p.long.toFixed(5)].filter(Boolean).join('<br>'))
+.bindTooltip(['<b>Titik panas · kepercayaan ' + esc(k.nama) + '</b>', esc(p.date_hotspot) + ' WIB', p.grid != null || p.resor ? '<b>' + esc([p.resor, p.grid != null ? 'Grid ' + p.grid : ''].filter(Boolean).join(' · ')) + '</b>' : '', esc(p.sumber), esc([p.desa, p.kecamatan, p.kabkota].filter(Boolean).join(', ')), p.kawasan ? 'Kawasan: ' + esc(p.kawasan) : '', p.lat.toFixed(5) + ', ' + p.long.toFixed(5)].filter(Boolean).join('<br>'))
 .addTo(titik);
 });
 $('sp-total').textContent = rows.length.toLocaleString('id-ID');
@@ -87,14 +89,14 @@ dash.draw('sp_tabel');
 dash.draw('sp_tabel', (tb) => {
 const rows = S.rows;
 if (!rows) return;
-if (!rows.length) { window.BTN.pager(tb, 0, 0); const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.className = 'btn-empty'; td.textContent = 'Tidak ada titik panas di dalam kawasan TN Baluran pada periode ini.'; tr.append(td); tb.replaceChildren(tr); return; }
+if (!rows.length) { window.BTN.pager(tb, 0, 0); const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 8; td.className = 'btn-empty'; td.textContent = 'Tidak ada titik panas di dalam kawasan TN Baluran pada periode ini.'; tr.append(td); tb.replaceChildren(tr); return; }
 const awal = rows.length;
 const hal = window.BTN.paginate(tb, rows);
 const off = rows.indexOf(hal[0]);
 tb.replaceChildren(...hal.map((p, i) => {
 const tr = document.createElement('tr');
 const td = (t, c) => { const d = document.createElement('td'); d.textContent = t; if (c) d.className = c; tr.append(d); return d; };
-td(off + i + 1, 'n'); td(p.date_hotspot); td(p.grid != null ? p.grid : '–', 'n'); const k = KONF[p.confidence_level] || { nama: p.confidence_level, warna: '#999' };
+td(off + i + 1, 'n'); td(p.date_hotspot); td(p.resor || '–'); td(p.grid != null ? p.grid : '–', 'n'); const k = KONF[p.confidence_level] || { nama: p.confidence_level, warna: '#999' };
 const kc = td(''); const dot = document.createElement('i'); dot.className = 'pt-dot'; dot.style.background = k.warna; kc.append(dot, document.createTextNode(' ' + k.nama));
 td(p.sumber); td([p.desa, p.kecamatan, p.kabkota].filter(Boolean).join(', ')); td(p.lat.toFixed(5) + ', ' + p.long.toFixed(5), 'n');
 tr.style.cursor = 'pointer'; tr.onclick = () => { map.setView([p.lat, p.long], 15); el.scrollIntoView({ block: 'center' }); };
