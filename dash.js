@@ -123,7 +123,7 @@ else { if (!made.has(el)) made.set(el, d.o.mount ? d.o.mount(el) : null); d.o.up
 }
 function renderAll() { draws.forEach(render); }
 const pending = new Set(); let raf = 0;
-function schedule(name) { pending.add(name); if (!raf) raf = requestAnimationFrame(() => { raf = 0; draws.filter((d) => pending.has(d.name)).forEach(render); pending.clear(); }); }
+function schedule(name) { pending.add(name); if (!raf) raf = (document.hidden ? (f) => setTimeout(f, 0) : requestAnimationFrame)(() => { raf = 0; draws.filter((d) => pending.has(d.name)).forEach(render); pending.clear(); }); }
 dash.start = async function () {
 renderAll();
 await Promise.all([...loaders.keys()].map((id) => load(id).then(recalc)));
