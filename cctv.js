@@ -14,10 +14,19 @@ const titik = document.createElement('i'); titik.className = 'cctv-dot'; judul.a
 const layar = document.createElement('div'); layar.className = 'cctv-layar';
 kartu.append(judul, layar);
 const kosong = (t) => { const p = document.createElement('p'); p.className = 'cctv-kosong'; p.textContent = t; layar.replaceChildren(p); titik.classList.remove('on'); };
-if (!k.url) { kosong('Belum tersambung'); return kartu; }
+if (!k.url) { kosong(k.catatan || 'Belum tersambung'); return kartu; }
 if (!/^https:\/\//i.test(k.url)) { kosong('Alamat harus https:// (browser memblokir siaran http di situs https)'); return kartu; }
 const jenis = k.jenis || (/\.m3u8(\?|$)/i.test(k.url) ? 'hls' : 'iframe');
-if (jenis === 'iframe') {
+if (jenis === 'go2rtc') {
+// Pemutar go2rtc (MSE lewat WebSocket). Hanya mengalir saat terlihat di layar, berhenti saat tab ditutup.
+customElements.whenDefined('video-stream').then(() => {
+const v = document.createElement('video-stream');
+v.mode = 'mse,mjpeg'; v.media = 'video'; v.background = false; v.visibilityThreshold = 0.1;
+layar.append(v);
+v.src = k.url.replace(/\/+$/, '') + '/api/ws?src=' + encodeURIComponent(k.src || '');
+const cek = setInterval(() => { const vid = v.querySelector('video'); if (vid && vid.readyState >= 2) { titik.classList.add('on'); } }, 2000);
+});
+} else if (jenis === 'iframe') {
 const f = document.createElement('iframe'); f.src = k.url; f.allow = 'autoplay; fullscreen'; f.loading = 'lazy'; f.referrerPolicy = 'no-referrer'; layar.append(f); titik.classList.add('on');
 } else if (jenis === 'mjpeg' || jenis === 'snapshot') {
 const img = document.createElement('img'); img.alt = k.nama || 'CCTV'; layar.append(img);

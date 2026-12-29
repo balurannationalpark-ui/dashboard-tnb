@@ -31,11 +31,13 @@ window.PETA_LAPISAN = [
 // Kamera CCTV untuk halaman EWS. JANGAN menulis IP/kata sandi kamera di sini (repo publik).
 // url: alamat siaran https (jenis 'hls' untuk .m3u8, 'iframe' untuk halaman pemutar, 'mjpeg', atau 'snapshot' gambar diam yang disegarkan).
 window.EWS_CCTV = [
-{ nama: 'CCTV 1', url: '', jenis: '' },
-{ nama: 'CCTV 2', url: '', jenis: '' },
-{ nama: 'CCTV 3', url: '', jenis: '' },
-{ nama: 'CCTV 4', url: '', jenis: '' },
-{ nama: 'CCTV 5', url: '', jenis: '' },
+// Kantor Batangan: satu server go2rtc (alamat Tailscale Funnel), src = nama kamera di go2rtc.yaml
+{ nama: 'Batangan 1', jenis: 'go2rtc', url: '', src: 'batangan1' },
+{ nama: 'Batangan 2', jenis: 'go2rtc', url: '', src: 'batangan2' },
+{ nama: 'Batangan 3', jenis: 'go2rtc', url: '', src: 'batangan3' },
+{ nama: 'Batangan 4', jenis: 'go2rtc', url: '', src: 'batangan4' },
+// Kantor Karangtekok: menyusul
+{ nama: 'Karangtekok', jenis: 'go2rtc', url: '', src: 'karangtekok1', catatan: 'Menyusul' },
 ];
 // Warna garis untuk satu fitur lapisan
 window.warnaLapisan = (cfg, f) => (cfg.warnaFitur && f && f.properties && cfg.warnaFitur[f.properties.name]) || cfg.warna || '#d6127e';

@@ -1,0 +1,28 @@
+# go2rtc untuk CCTV Kantor Batangan -> halaman EWS dashboard TN Baluran
+# 1. Salin berkas ini menjadi C:\go2rtc\go2rtc.yaml
+# 2. Ganti PENGGUNA, SANDI dan IP_NVR di bawah (di PC ini saja, JANGAN dikirim ke siapa pun)
+#    - Pakai akun NVR khusus yang hanya boleh "Live View" (bukan admin).
+#    - Kalau sandi berisi karakter khusus (@ : / # ? &), tulis dalam bentuk URL, mis. @ = %40, # = %23.
+# 3. Ganti angka kanal sesuai kamera: 102 = kamera 1 sub-stream, 202 = kamera 2, 302 = kamera 3, dst.
+#    Akhiran 02 = SUB-STREAM (resolusi kecil) supaya ringan dan tidak membebani NVR maupun internet.
+
+streams:
+  batangan1: rtsp://PENGGUNA:SANDI@IP_NVR:554/Streaming/Channels/102
+  batangan2: rtsp://PENGGUNA:SANDI@IP_NVR:554/Streaming/Channels/202
+  batangan3: rtsp://PENGGUNA:SANDI@IP_NVR:554/Streaming/Channels/302
+  batangan4: rtsp://PENGGUNA:SANDI@IP_NVR:554/Streaming/Channels/402
+
+# ---- Keamanan: jangan diubah ----
+api:
+  listen: "127.0.0.1:1984"      # hanya bisa diakses dari PC ini (dan lewat Tailscale Funnel)
+  origin: "*"                   # izinkan pemutar di situs dashboard
+  allow_paths: [/api/ws]        # hanya siaran; halaman admin, daftar & pengaturan kamera tertutup
+
+rtsp:
+  listen: "127.0.0.1:8554"      # tidak dibuka ke jaringan
+
+webrtc:
+  listen: "127.0.0.1:8555"      # tidak dipakai (dashboard memakai MSE lewat https)
+
+log:
+  level: warn
